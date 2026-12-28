@@ -6,5 +6,5 @@ const userSchema = new Schema({
   team: { type: Schema.Types.ObjectId, ref: 'Team', default: null },
   fitnessGoal: { type: String, required: true },
 });
-
+// Specific push
 export const User = model('User', userSchema);
