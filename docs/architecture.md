@@ -28,15 +28,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Implementation decisions
 
-Record your plan here before editing code.
-
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Use React 19 components and React Router routes for the four capabilities, with the shared `src/api/client.ts` to fetch relative `/api` URLs. Each view renders loading, success, empty, and accessible error states.
+- Logic tier decision: Keep Express routes thin and put validation, database operations, aggregation, and user-facing HTTP errors in explicit `octofitService.ts` functions. Invalid input and missing resources return deliberate 400 or 404 responses rather than CastError 500 responses.
+- Data tier decision: Use Mongoose schemas with required fields and ObjectId references for users, teams, activities, and workouts. The seed script uses stable upserts and member reconciliation without clearing unrelated application records.
+- Activity tracking approach: Validate `userId`, `teamId`, `type`, and positive numeric `minutes`; verify both references exist; store submitted references and type/minutes with `points` equal to minutes and a newly computed `occurredAt`.
+- Team management approach: Require a non-empty team name and mascot, default members to an empty array, and accept an array of existing user IDs. Return 400 for invalid input and 404 when a referenced member is missing.
+- Leaderboard approach: Sum each activity's `points` by team ID, include teams with a zero total, sort descending by points, and add 1-based ranks. Sort tied teams by name to keep ordering deterministic.
+- Workout suggestions approach: Find the user by email and then their latest activity. Map recent run/walk/cycle activity to endurance and strength activity to strength; fall back to the user's fitness goal, select a matching workout, and explain the recommendation in a `reason`.
 
 ## Test plan
 
